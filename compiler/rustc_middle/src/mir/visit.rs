@@ -1179,10 +1179,8 @@ macro_rules! visit_place_fns {
                 | PlaceElem::ConstantIndex { .. }
                 | PlaceElem::Subslice { .. }
                 | PlaceElem::Downcast(..)
-                | PlaceElem::Wrap(_) => None,
-
-                // FIXME(scrabsha):
-                PlaceElem::View(_) => unimplemented!(),
+                | PlaceElem::Wrap(_)
+                | PlaceElem::View(..) => None,
             }
         }
     };
