@@ -852,9 +852,8 @@
 # in the sysroot. It is required for running nvptx tests.
 #rust.llvm-bitcode-linker = false
 
-# Whether to deny warnings in crates. Set to `false` to avoid
-# error.
-#rust.deny-warnings = true
+# Whether to deny warnings in crates. Set to `true` to turn warnings into hard errors.
+#rust.deny-warnings = false
 
 # Print backtrace on internal compiler errors during bootstrap
 #rust.backtrace-on-ice = false

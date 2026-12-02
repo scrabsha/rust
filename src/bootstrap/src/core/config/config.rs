@@ -1341,7 +1341,7 @@ NOTE: Please add `--stage 2` to your command line, or if you're sure you want to
         let deny_warnings = match flags_warnings {
             Warnings::Deny => true,
             Warnings::Warn => false,
-            Warnings::Default => rust_deny_warnings.unwrap_or(true),
+            Warnings::Default => rust_deny_warnings.unwrap_or(false),
         };
 
         let gcc_ci_mode = match gcc_download_ci_gcc {
