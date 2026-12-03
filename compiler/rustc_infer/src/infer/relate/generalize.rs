@@ -1,6 +1,5 @@
 use std::mem;
 
-use rustc_data_structures::sso::SsoHashMap;
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::error::TypeError;
 use rustc_middle::ty::{self, InferConst, Term, Ty, TyCtxt, TypeFlags, TypeVisitableExt};
@@ -303,7 +302,6 @@ impl<'tcx> InferCtxt<'tcx> {
             root_term: source_term,
             ambient_variance,
             in_alias: false,
-            cache: Default::default(),
         };
 
         let value_may_be_infer = generalizer.relate(source_term, source_term)?;
@@ -352,8 +350,6 @@ struct Generalizer<'me, 'tcx> {
     /// `<T as Bar<<?0 as Foo>::Assoc>::Assoc == ?0`. This equality can
     /// hold by either normalizing the outer or the inner associated type.
     in_alias: bool,
-
-    cache: SsoHashMap<(Ty<'tcx>, ty::Variance, bool), Ty<'tcx>>,
 }
 
 /// Do we need to generalize this type?
@@ -497,10 +493,6 @@ impl<'tcx> TypeRelation<TyCtxt<'tcx>> for Generalizer<'_, 'tcx> {
             return Ok(t);
         }
 
-        if let Some(&result) = self.cache.get(&(t, self.ambient_variance, self.in_alias)) {
-            return Ok(result);
-        }
-
         // Check to see whether the type we are generalizing references
         // any other type variable related to `vid` via
         // subtyping. This is basically our "occurs check", preventing
@@ -602,7 +594,6 @@ impl<'tcx> TypeRelation<TyCtxt<'tcx>> for Generalizer<'_, 'tcx> {
             _ => relate::structurally_relate_tys(self, t, t),
         }?;
 
-        self.cache.insert((t, self.ambient_variance, self.in_alias), g);
         Ok(g)
     }
 
